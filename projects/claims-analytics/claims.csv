@@ -1,0 +1,121 @@
+claim_id,service_date,payer,service_type,billed_amount,paid_amount,status,denial_reason
+C001,2026-01-01,Commercial,Primary Care,180,0,Denied,Missing authorization
+C002,2026-01-02,Medicare,Imaging,545,398,Paid,
+C003,2026-01-03,Medicaid,Lab,160,102,Paid,
+C004,2026-01-04,Commercial,Specialty,425,349,Paid,
+C005,2026-01-05,Medicare,Primary Care,280,204,Paid,
+C006,2026-01-06,Medicaid,Imaging,520,333,Paid,
+C007,2026-01-07,Commercial,Lab,135,0,Denied,Coding error
+C008,2026-01-08,Medicare,Specialty,400,292,Paid,
+C009,2026-01-09,Medicaid,Primary Care,255,163,Paid,
+C010,2026-01-10,Commercial,Imaging,620,508,Paid,
+C011,2026-01-11,Medicare,Lab,110,80,Paid,
+C012,2026-01-12,Medicaid,Specialty,375,0,Pending,
+C013,2026-01-13,Commercial,Primary Care,230,0,Denied,Missing authorization
+C014,2026-01-14,Medicare,Imaging,595,434,Paid,
+C015,2026-01-15,Medicaid,Lab,210,134,Paid,
+C016,2026-01-16,Commercial,Specialty,350,287,Paid,
+C017,2026-01-17,Medicare,Primary Care,205,150,Paid,
+C018,2026-01-18,Medicaid,Imaging,570,365,Paid,
+C019,2026-01-19,Commercial,Lab,185,152,Paid,
+C020,2026-01-20,Medicare,Specialty,450,329,Paid,
+C021,2026-01-21,Medicaid,Primary Care,180,115,Paid,
+C022,2026-01-22,Commercial,Imaging,545,447,Paid,
+C023,2026-01-23,Medicare,Lab,160,0,Pending,
+C024,2026-01-24,Medicaid,Specialty,425,0,Denied,Duplicate submission
+C025,2026-01-25,Commercial,Primary Care,280,230,Paid,
+C026,2026-01-26,Medicare,Imaging,520,380,Paid,
+C027,2026-01-27,Medicaid,Lab,135,86,Paid,
+C028,2026-01-28,Commercial,Specialty,400,328,Paid,
+C029,2026-01-01,Medicare,Primary Care,255,186,Paid,
+C030,2026-01-02,Medicaid,Imaging,620,0,Denied,Eligibility
+C031,2026-01-03,Commercial,Lab,110,90,Paid,
+C032,2026-01-04,Medicare,Specialty,375,274,Paid,
+C033,2026-01-05,Medicaid,Primary Care,230,147,Paid,
+C034,2026-01-06,Commercial,Imaging,595,0,Pending,
+C035,2026-01-07,Medicare,Lab,210,153,Paid,
+C036,2026-01-08,Medicaid,Specialty,350,224,Paid,
+C037,2026-01-09,Commercial,Primary Care,205,168,Paid,
+C038,2026-01-10,Medicare,Imaging,570,416,Paid,
+C039,2026-01-11,Medicaid,Lab,185,118,Paid,
+C040,2026-01-12,Commercial,Specialty,450,369,Paid,
+C041,2026-02-01,Medicare,Lab,110,0,Denied,Eligibility
+C042,2026-02-02,Medicaid,Specialty,375,240,Paid,
+C043,2026-02-03,Commercial,Primary Care,230,189,Paid,
+C044,2026-02-04,Medicare,Imaging,595,434,Paid,
+C045,2026-02-05,Medicaid,Lab,210,134,Paid,
+C046,2026-02-06,Commercial,Specialty,350,287,Paid,
+C047,2026-02-07,Medicare,Primary Care,205,0,Denied,Duplicate submission
+C048,2026-02-08,Medicaid,Imaging,570,365,Paid,
+C049,2026-02-09,Commercial,Lab,185,152,Paid,
+C050,2026-02-10,Medicare,Specialty,450,329,Paid,
+C051,2026-02-11,Medicaid,Primary Care,180,115,Paid,
+C052,2026-02-12,Commercial,Imaging,545,0,Denied,Missing authorization
+C053,2026-02-13,Medicare,Lab,160,0,Denied,Eligibility
+C054,2026-02-14,Medicaid,Specialty,425,272,Paid,
+C055,2026-02-15,Commercial,Primary Care,280,230,Paid,
+C056,2026-02-16,Medicare,Imaging,520,380,Paid,
+C057,2026-02-17,Medicaid,Lab,135,86,Paid,
+C058,2026-02-18,Commercial,Specialty,400,0,Denied,Coding error
+C059,2026-02-19,Medicare,Primary Care,255,186,Paid,
+C060,2026-02-20,Medicaid,Imaging,620,397,Paid,
+C061,2026-02-21,Commercial,Lab,110,90,Paid,
+C062,2026-02-22,Medicare,Specialty,375,274,Paid,
+C063,2026-02-23,Medicaid,Primary Care,230,0,Pending,
+C064,2026-02-24,Commercial,Imaging,595,0,Denied,Missing authorization
+C065,2026-02-25,Medicare,Lab,210,153,Paid,
+C066,2026-02-26,Medicaid,Specialty,350,224,Paid,
+C067,2026-02-27,Commercial,Primary Care,205,168,Paid,
+C068,2026-02-28,Medicare,Imaging,570,416,Paid,
+C069,2026-02-01,Medicaid,Lab,185,118,Paid,
+C070,2026-02-02,Commercial,Specialty,450,0,Denied,Coding error
+C071,2026-02-03,Medicare,Primary Care,180,131,Paid,
+C072,2026-02-04,Medicaid,Imaging,545,349,Paid,
+C073,2026-02-05,Commercial,Lab,160,131,Paid,
+C074,2026-02-06,Medicare,Specialty,425,310,Paid,
+C075,2026-02-07,Medicaid,Primary Care,280,0,Denied,Duplicate submission
+C076,2026-02-08,Commercial,Imaging,520,426,Paid,
+C077,2026-02-09,Medicare,Lab,135,99,Paid,
+C078,2026-02-10,Medicaid,Specialty,400,256,Paid,
+C079,2026-02-11,Commercial,Primary Care,255,209,Paid,
+C080,2026-02-12,Medicare,Imaging,620,453,Paid,
+C081,2026-03-01,Medicaid,Primary Care,180,0,Denied,Coding error
+C082,2026-03-02,Commercial,Imaging,545,447,Paid,
+C083,2026-03-03,Medicare,Lab,160,117,Paid,
+C084,2026-03-04,Medicaid,Specialty,425,272,Paid,
+C085,2026-03-05,Commercial,Primary Care,280,230,Paid,
+C086,2026-03-06,Medicare,Imaging,520,0,Denied,Duplicate submission
+C087,2026-03-07,Medicaid,Lab,135,0,Denied,Missing authorization
+C088,2026-03-08,Commercial,Specialty,400,328,Paid,
+C089,2026-03-09,Medicare,Primary Care,255,186,Paid,
+C090,2026-03-10,Medicaid,Imaging,620,397,Paid,
+C091,2026-03-11,Commercial,Lab,110,90,Paid,
+C092,2026-03-12,Medicare,Specialty,375,0,Denied,Eligibility
+C093,2026-03-13,Medicaid,Primary Care,230,0,Denied,Coding error
+C094,2026-03-14,Commercial,Imaging,595,488,Paid,
+C095,2026-03-15,Medicare,Lab,210,153,Paid,
+C096,2026-03-16,Medicaid,Specialty,350,224,Paid,
+C097,2026-03-17,Commercial,Primary Care,205,168,Paid,
+C098,2026-03-18,Medicare,Imaging,570,0,Denied,Duplicate submission
+C099,2026-03-19,Medicaid,Lab,185,0,Pending,
+C100,2026-03-20,Commercial,Specialty,450,369,Paid,
+C101,2026-03-21,Medicare,Primary Care,180,131,Paid,
+C102,2026-03-22,Medicaid,Imaging,545,349,Paid,
+C103,2026-03-23,Commercial,Lab,160,0,Denied,Missing authorization
+C104,2026-03-24,Medicare,Specialty,425,0,Denied,Eligibility
+C105,2026-03-25,Medicaid,Primary Care,280,179,Paid,
+C106,2026-03-26,Commercial,Imaging,520,426,Paid,
+C107,2026-03-27,Medicare,Lab,135,99,Paid,
+C108,2026-03-28,Medicaid,Specialty,400,256,Paid,
+C109,2026-03-01,Commercial,Primary Care,255,0,Denied,Coding error
+C110,2026-03-02,Medicare,Imaging,620,0,Denied,Duplicate submission
+C111,2026-03-03,Medicaid,Lab,110,70,Paid,
+C112,2026-03-04,Commercial,Specialty,375,308,Paid,
+C113,2026-03-05,Medicare,Primary Care,230,168,Paid,
+C114,2026-03-06,Medicaid,Imaging,595,381,Paid,
+C115,2026-03-07,Commercial,Lab,210,0,Denied,Missing authorization
+C116,2026-03-08,Medicare,Specialty,350,256,Paid,
+C117,2026-03-09,Medicaid,Primary Care,205,131,Paid,
+C118,2026-03-10,Commercial,Imaging,570,467,Paid,
+C119,2026-03-11,Medicare,Lab,185,135,Paid,
+C120,2026-03-12,Medicaid,Specialty,450,288,Paid,
