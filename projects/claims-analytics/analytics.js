@@ -38,4 +38,13 @@ function grouped(rows,key) {
   }
   return [...groups].map(([label,rs])=>({label,...summarize(rs)}));
 }
-if(typeof module !== "undefined") module.exports={parseClaims,summarize,grouped};
+// Global service month and payer filters define the adjudicated population.
+function filterClaims(rows, month = "", payer = "") {
+  return rows.filter(r => (!month || r.service_date.slice(0,7) === month) && (!payer || r.payer === payer));
+}
+// A denial reason narrows the detail table only, never the headline rate.
+function denialDetails(rows, reason = "") {
+  return rows.filter(r => r.status === "Denied" && (!reason || r.denial_reason === reason))
+    .sort((a,b) => b.billed_amount - a.billed_amount || a.claim_id.localeCompare(b.claim_id));
+}
+if(typeof module !== "undefined") module.exports={parseClaims,summarize,grouped,filterClaims,denialDetails};

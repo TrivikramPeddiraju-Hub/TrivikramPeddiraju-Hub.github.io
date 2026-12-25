@@ -39,7 +39,22 @@ def main():
     assert sum(r["claims"] for r in reports[2]) == len(rows)
     assert sum(r["denied_claims"] for r in reports[3]) == kpi["denied_claims"]
     assert sum(r["denied_billed"] for r in reports[3]) == kpi["denied_billed"]
+    # Reconcile the detail query to the same reporting cohort without changing KPIs.
+    detail_sql = (ROOT / "denial_detail.sql").read_text()
+    def detail(month=None, payer=None, reason=None):
+        return [dict(r) for r in con.execute(detail_sql, dict(month=month, payer=payer, reason=reason))]
+    all_detail = detail()
+    assert len(all_detail) == kpi["denied_claims"]
+    assert sum(r["billed_amount"] for r in all_detail) == kpi["denied_billed"]
+    march_detail = detail(month="2026-03", reason="Duplicate submission")
+    assert [r["claim_id"] for r in march_detail] == ["C110", "C098", "C086"]
+    assert sum(r["billed_amount"] for r in march_detail) == 1710
+    commercial = detail(month="2026-03", payer="Commercial")
+    assert len(commercial) == 3
+    assert sum(r["billed_amount"] for r in commercial) == 625
+    assert not detail(month="2026-03", payer="Commercial", reason="Duplicate submission")
     print(json.dumps(dict(zip(("kpis","monthly","payers","denial_reasons","quality_checks"),reports)), indent=2))
+    print("PASS: drilldown row count and dollar reconciliation.")
     print("PASS: all CSV, SQL and reconciliation checks.")
     con.close()
 

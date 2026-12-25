@@ -104,6 +104,22 @@ Paid to Billed = DIVIDE([Total Paid], [Total Billed])
 
 January denial rate is 13.51% (5/37); February is 20.51% (8/39); March is 28.21% (11/39). For this fictional dataset, the trend is a starting point for investigation, not proof of a causal increase. Compare equal claim maturity windows and actual denial reasons before recommending a process change.
 
+## Claim-level drilldown and investigation
+
+Open the live dashboard and scroll to **Denied claim details**. The table shows the fictional claim IDs, dates, payer, service type, reason and billed dollars behind denial aggregates. The global month and payer filters apply everywhere; the reason dropdown changes only the table, preserving the denominator of the headline denial rate.
+
+### One-minute walkthrough
+
+1. With filters cleared, compare denials by count and by billed exposure: missing authorization leads by count (7), while duplicate submission leads by billed exposure ($2,620 across 6). Those rankings answer different questions.
+2. Select **2026-03**. The denial rate is 11 / 39 adjudicated claims (28.21%). There is $3,680 in total denied billed exposure.
+3. Choose **Duplicate submission** in the detail-only dropdown. The table returns C110, C098 and C086, totaling $1,710 (46.5% of March denied billed exposure). The headline denial rate and total exposure remain 28.21% and $3,680.
+4. Select **Commercial** while retaining the month and reason. The detail table has no matches, but the March Commercial cohort still has 3 / 13 denied claims (23.08%) and $625 denied billed exposure. Reset clears all three filters.
+5. In a live business setting, investigate the suspected duplicate rule, compare cohorts at equal claim maturity, and validate source documentation before recommending a correction. Exposure is not confirmed savings, revenue recovery or net loss.
+
+The parameterized [drilldown SQL](denial_detail.sql) makes the same filtered row selection in SQLite. `python validate.py` checks both the all-claims and March example dollar totals; `node analytics.test.js` checks the browser's filtering logic, including the no-match selection.
+
+For a Power BI Desktop recreation, add a table with claim_id, service_date, payer, service_type, denial_reason and billed_amount. Apply a visual-level filter for status = Denied. Create a reason slicer and use **Format → Edit interactions** to let that slicer filter only the detail table, not the headline measures or charts. Month and payer slicers should still affect both. The actual Power BI report has not been run in Desktop.
+
 ## Next step
 
-Extend the demo with claim-level drillthrough and a data quality view once the basic measures are understood.
+Add a reusable data quality report highlighting duplicates, missing fields, invalid payments and reconciliation exceptions.

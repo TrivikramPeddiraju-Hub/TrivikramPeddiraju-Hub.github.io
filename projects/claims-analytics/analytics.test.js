@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const {parseClaims,summarize,grouped}=require("./analytics.js");
+const {parseClaims,summarize,grouped,filterClaims,denialDetails}=require("./analytics.js");
 const records=parseClaims(fs.readFileSync(__dirname+"/claims.csv","utf8"));
 const all=summarize(records);
 assert.equal(all.claims,120);
@@ -19,3 +19,19 @@ for(const payer of [...new Set(records.map(r=>r.payer))]){
   assert.equal(summarize(filtered).claims,40);
 }
 console.log("PASS: browser KPIs, filtering, no-denominator behavior, and reconciliation.");
+
+const march = filterClaims(records,"2026-03","");
+const duplicate = denialDetails(march,"Duplicate submission");
+assert.deepEqual(duplicate.map(r=>r.claim_id),["C110","C098","C086"]);
+assert.equal(duplicate.reduce((sum,r)=>sum+r.billed_amount,0),1710);
+assert.equal(summarize(march).denialRate,11/39);
+assert.equal(denialDetails(march).length,11);
+assert.equal(denialDetails(march).reduce((sum,r)=>sum+r.billed_amount,0),3680);
+const commercial = filterClaims(records,"2026-03","Commercial");
+assert.equal(summarize(commercial).denialRate,3/13);
+assert.equal(summarize(commercial).deniedBilled,625);
+assert.deepEqual(denialDetails(commercial,"Duplicate submission"),[]);
+assert.equal(summarize(commercial).denialRate,3/13); // reason selection cannot change the population
+assert.equal(denialDetails(records).length,24);
+assert.equal(denialDetails(records).reduce((sum,r)=>sum+r.billed_amount,0),8015);
+console.log("PASS: claim drilldown, exact row IDs, amount reconciliation, and empty selection.");
