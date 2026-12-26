@@ -120,6 +120,31 @@ The parameterized [drilldown SQL](denial_detail.sql) makes the same filtered row
 
 For a Power BI Desktop recreation, add a table with claim_id, service_date, payer, service_type, denial_reason and billed_amount. Apply a visual-level filter for status = Denied. Create a reason slicer and use **Format → Edit interactions** to let that slicer filter only the detail table, not the headline measures or charts. Month and payer slicers should still affect both. The actual Power BI report has not been run in Desktop.
 
-## Next step
+## Data quality and source-to-report reconciliation
 
-Add a reusable data quality report highlighting duplicates, missing fields, invalid payments and reconciliation exceptions.
+Before publishing KPIs, run the independent read-only [quality audit](quality_audit.py). It stages the CSV in SQLite, validates dates and whole-dollar fields, and uses [SQL exception rules](quality_checks.sql) to flag missing fields, duplicate IDs, invalid amounts/statuses, and denial/payment inconsistencies. It returns a JSON exception list by one-based data row number, with affected claim IDs, rule counts, and a reconciliation of source, accepted and quarantined rows.
+
+```bash
+python quality_audit.py                    # audit the clean fictional dataset
+python quality_audit.py --demo-dirty       # intentionally fails (exit code 1)
+python -m unittest -v test_quality_audit   # regression tests
+```
+
+The demo creates defects in memory rather than modifying the dashboard CSV: duplicate C001, remove C002's payer, overpay C003 and remove C007's denial reason. "Duplicate submission" is a business denial reason and is not itself a duplicate database key. The audit quarantines both rows in a duplicated ID group until a source owner resolves the conflict. Multiple failures can affect one row, so rule counts are not interchangeable with rejected row counts.
+
+| Result | Clean CSV | Deliberately dirty demo |
+|---|---:|---:|
+| Source rows | 120 | 121 |
+| Distinct nonblank claim IDs | 120 | 120 |
+| Duplicate ID groups | 0 | 1 |
+| Accepted rows | 120 | 116 |
+| Quarantined rows | 0 | 5 |
+| Source billed (parseable USD) | $40,800 | $40,980 |
+| Accepted billed (parseable USD) | $40,800 | $39,780 |
+| Quarantined billed (parseable USD) | $0 | $1,200 |
+| Source paid (parseable USD) | $22,727 | $22,786 |
+| Accepted paid (parseable USD) | $22,727 | $22,227 |
+| Quarantined paid (parseable USD) | $0 | $559 |
+| Gate | PASS | FAIL |
+
+The reconciliation verifies source = accepted + quarantined for row counts, parseable dollars and unparseable-amount counts, then checks accepted Python totals against SQL. Malformed amounts are counted separately; they are not estimated or silently cast to zero. A balanced reconciliation is necessary, but it cannot prove accuracy: a bad source can still balance. Any exception fails the gate, so a downstream refresh should be held for review even if totals reconcile. The example is an AI-assisted practice workflow for synthetic data, not a production quality policy.
