@@ -1,23 +1,37 @@
 /* Claim analytics helpers. CSV is intentionally simple, with no quoted commas. */
+function validServiceDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= days[month - 1];
+}
+function wholeDollars(value) {
+  // Keep the browser's simple whole-USD schema consistent with the Python audit.
+  if (!/^-?[0-9]{1,12}$/.test(value)) return null;
+  return Number(value);
+}
 function parseClaims(text) {
-  const lines = text.trimEnd().split(/\r?\n/);
+  const lines = text.replace(/^\uFEFF/, "").trimEnd().split(/\r?\n/);
   const headers = lines.shift().split(",");
   const required = ["claim_id","service_date","payer","service_type","billed_amount","paid_amount","status","denial_reason"];
   if (headers.join(",") !== required.join(",")) throw new Error("Unexpected CSV columns");
-  const records = lines.filter(Boolean).map(line => {
-    const values = line.split(",");
-    if (values.length !== headers.length) throw new Error("Invalid CSV row");
+  const records = lines.filter(Boolean).map((line, index) => {
+    const values = line.split(",").map(value => value.trim());
+    if (values.length !== headers.length) throw new Error("Invalid CSV row " + (index + 1));
     const row = Object.fromEntries(headers.map((h,i) => [h,values[i]]));
-    row.billed_amount = Number(row.billed_amount);
-    row.paid_amount = Number(row.paid_amount);
-    if (!row.claim_id || !row.payer || !row.service_type || !Number.isFinite(row.billed_amount)
-        || !Number.isFinite(row.paid_amount) || row.billed_amount <= 0 || row.paid_amount < 0
+    row.billed_amount = wholeDollars(row.billed_amount);
+    row.paid_amount = wholeDollars(row.paid_amount);
+    if (!row.claim_id || !validServiceDate(row.service_date) || !row.payer || !row.service_type
+        || row.billed_amount === null || row.paid_amount === null || row.billed_amount <= 0 || row.paid_amount < 0
         || row.paid_amount > row.billed_amount || !["Paid","Denied","Pending"].includes(row.status)
         || (row.status === "Paid" && !row.paid_amount)
         || (row.status !== "Paid" && row.paid_amount) || (row.status === "Denied") !== Boolean(row.denial_reason))
-      throw new Error("Invalid claim: " + row.claim_id);
+      throw new Error("Invalid claim at data row " + (index + 1) + ": " + row.claim_id);
     return row;
   });
+  if (!records.length) throw new Error("Empty claims dataset");
   if (new Set(records.map(r=>r.claim_id)).size !== records.length) throw new Error("Duplicate claim IDs");
   return records;
 }

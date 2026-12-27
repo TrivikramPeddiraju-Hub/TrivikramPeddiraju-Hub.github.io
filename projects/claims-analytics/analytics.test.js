@@ -35,3 +35,22 @@ assert.equal(summarize(commercial).denialRate,3/13); // reason selection cannot 
 assert.equal(denialDetails(records).length,24);
 assert.equal(denialDetails(records).reduce((sum,r)=>sum+r.billed_amount,0),8015);
 console.log("PASS: claim drilldown, exact row IDs, amount reconciliation, and empty selection.");
+
+const raw=fs.readFileSync(__dirname+"/claims.csv","utf8").trimEnd().split(/\r?\n/);
+const sample=raw[1].split(",");
+const withField=(index,value)=>{
+  const row=[...sample]; row[index]=value;
+  return raw[0]+"\n"+row.join(",");
+};
+for(const [index,value] of [
+  [1,"2026-02-30"], [1,"2026-02-29"], [1,"1900-02-29"], [1,"0000-01-01"],
+  [1,"2026-01-1"], [1,""], [5,""], [5,"   "], [4,"180.5"], [4,"1e2"], [4,"0xB4"],
+  [4,"1000000000000"], [5,"-1"], [5,"181"], [2," "], [6,"unknown"], [7,""]
+]) assert.throws(()=>parseClaims(withField(index,value)),/Invalid claim/);
+assert.throws(()=>parseClaims(raw[0]),/Empty claims/);
+assert.throws(()=>parseClaims(raw[0]+"\n"+raw[1]+"\n"+raw[1]),/Duplicate claim IDs/);
+assert.equal(parseClaims(withField(1,"2024-02-29"))[0].service_date,"2024-02-29");
+assert.equal(parseClaims(withField(1,"2000-02-29"))[0].service_date,"2000-02-29");
+assert.equal(parseClaims(withField(5,"0"))[0].paid_amount,0);
+assert.equal(parseClaims(withField(2," Commercial "))[0].payer,"Commercial");
+console.log("PASS: strict dates, whole-dollar inputs, required fields, nonempty CSV and duplicate keys.");

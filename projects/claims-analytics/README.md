@@ -148,3 +148,14 @@ The demo creates defects in memory rather than modifying the dashboard CSV: dupl
 | Gate | PASS | FAIL |
 
 The reconciliation verifies source = accepted + quarantined for row counts, parseable dollars and unparseable-amount counts, then checks accepted Python totals against SQL. Malformed amounts are counted separately; they are not estimated or silently cast to zero. A balanced reconciliation is necessary, but it cannot prove accuracy: a bad source can still balance. Any exception fails the gate, so a downstream refresh should be held for review even if totals reconcile. The example is an AI-assisted practice workflow for synthetic data, not a production quality policy.
+
+### Reporting quality gate
+
+The public browser dashboard now validates its loaded CSV before revealing any KPI or enabling filters. It rejects impossible calendar dates, missing or non-whole-dollar amounts, duplicate IDs, empty snapshots, and the same core status rules as the Python example. The badge reflects only this lightweight browser validation; use the separate Python/SQLite audit for detailed exception counts and dollar reconciliation. The browser uses the included simple unquoted CSV format, not a general-purpose CSV parser.
+
+```bash
+node analytics.test.js       # parser and existing KPI/drilldown regressions
+node dashboard.test.js       # simulated DOM: failed load keeps report hidden
+```
+
+For interviews: the deliberately dirty example still reconciles, but five rows are quarantined. A balanced total does not make the source clean; the data quality gate fails and a reporting refresh should be withheld.
