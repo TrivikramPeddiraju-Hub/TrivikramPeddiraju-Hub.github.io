@@ -1,5 +1,6 @@
 import unittest
 from run_analysis import analyze, load_events, report_html, ROOT
+from receipt_reconciliation import reconcile, load_receipts
 
 
 class FunnelTests(unittest.TestCase):
@@ -40,7 +41,7 @@ class FunnelTests(unittest.TestCase):
 
     def test_published_report_matches_sql(self):
         self.assertEqual((ROOT / "index.html").read_text(encoding="utf-8"),
-                         report_html(analyze(self.events)))
+                         report_html(analyze(self.events), reconcile(self.events, load_receipts())))
 
 
 if __name__ == "__main__":

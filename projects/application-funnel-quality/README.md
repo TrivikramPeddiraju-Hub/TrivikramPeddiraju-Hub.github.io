@@ -23,7 +23,7 @@ Requires Python 3 and SQLite (standard library). From this folder:
 ```bash
 python run_analysis.py
 python run_analysis.py --write-report
-python -m unittest -v test_funnel
+python -m unittest -v test_funnel test_receipts
 ```
 
 The generated static HTML uses the SQL results, and the test verifies the committed page exactly matches a fresh run. No network dependencies. The browser page is a static SQL case study, not a Power BI report.
@@ -44,6 +44,24 @@ The generated static HTML uses the SQL results, and the test verifies the commit
 
 ## Interpretation
 
-The recorded start rate falls by about 33 percentage points, while recorded submission rate is unchanged. Comparison journey C03 has a submit without an earlier recorded start. Do not infer a causal drop or estimate missing starts from these records. Investigate client tracking and join independent server-side receipts by journey, compare event coverage by release/device, then work with engineering to validate event definitions. No server receipts are provided in this synthetic example, so event delivery failure is a hypothesis, not a confirmed cause.
+The recorded start rate falls by about 33 percentage points, while recorded submission rate is unchanged. Comparison journey C03 has a submit without an earlier recorded start. Do not infer a causal drop or estimate missing starts from these records. Investigate client tracking and join independent server-side receipts by journey, compare event coverage by release/device, then work with engineering to validate event definitions. The second synthetic source below illustrates that check; event delivery failure remains a hypothesis rather than a diagnosed cause.
 
 This deliberately tiny fixture is not an experiment, statistical significance test, or measurement of a real website.
+
+## Independent source reconciliation
+
+The fictional `server_receipts.csv` represents a separate extract of successful server-side submission receipts, one per receipt ID. `receipt_reconciliation.sql` combines distinct client submit and server receipt journey keys using a union and two left joins (a portable full-outer-join pattern). It returns the matching status for each journey without dropping unmatched rows. The Python wrapper rejects conflicting receipt IDs and cohort assignments, removes exact retries, and cross-checks the SQL totals against independent Python key sets.
+
+| Metric (distinct journeys) | Baseline | Comparison |
+|---|---:|---:|
+| Client submits | 3 | 3 |
+| Server receipts | 3 | 3 |
+| Matched | 3 | 2 |
+| Client only | 0 | 1 |
+| Server only | 0 | 1 |
+| Net count difference | 0 | 0 |
+| Unmatched journeys | 0 | 2 |
+
+C02 appears in the client log but lacks a server receipt; C04 has a server receipt but no recorded client submit. Both cohorts have equal source counts, yet the comparison cohort has two discrepancies. The C03 receipt matches its client submit but the earlier start event is still absent. Do not invent a start or label a missing receipt as a failed application without confirming completeness, matching windows and event semantics. In production, validate the time window and late-arriving data, correlate transaction IDs if multiple submissions per journey matter, and compare independently extracted records. This demo compares journey presence, not the number of receipts or transactions.
+
+The generated [browser report](https://trivikrampeddiraju-hub.github.io/projects/application-funnel-quality/#receipt-check) shows the reconciliation alongside the original funnel. All sources are synthetic and deliberately tiny.
