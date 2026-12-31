@@ -65,3 +65,15 @@ The fictional `server_receipts.csv` represents a separate extract of successful 
 C02 appears in the client log but lacks a server receipt; C04 has a server receipt but no recorded client submit. Both cohorts have equal source counts, yet the comparison cohort has two discrepancies. The C03 receipt matches its client submit but the earlier start event is still absent. Do not invent a start or label a missing receipt as a failed application without confirming completeness, matching windows and event semantics. In production, validate the time window and late-arriving data, correlate transaction IDs if multiple submissions per journey matter, and compare independently extracted records. This demo compares journey presence, not the number of receipts or transactions.
 
 The generated [browser report](https://trivikrampeddiraju-hub.github.io/projects/application-funnel-quality/#receipt-check) shows the reconciliation alongside the original funnel. All sources are synthetic and deliberately tiny.
+
+## Optional AI practice: summary verification
+
+[Open the AI Summary Quality Check worksheet](https://trivikrampeddiraju-hub.github.io/projects/application-funnel-quality/ai-summary-check.html). It compares a plain prompt with an explicit prompt on the same fictional client and server lists, then reveals a reference answer generated from the SQL reconciliation. Score each response out of four using the sheet. Model outputs and learner scores are not part of the repository, and the worksheet makes no AI API calls.
+
+To regenerate and test the exercise from the source fixtures:
+
+```bash
+python build_ai_worksheet.py
+python run_analysis.py --write-report
+python -m unittest -v test_funnel test_receipts test_ai_worksheet
+```
