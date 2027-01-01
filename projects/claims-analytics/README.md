@@ -159,3 +159,41 @@ node dashboard.test.js       # simulated DOM: failed load keeps report hidden
 ```
 
 For interviews: the deliberately dirty example still reconciles, but five rows are quarantined. A balanced total does not make the source clean; the data quality gate fails and a reporting refresh should be withheld.
+
+## SQL window functions: denial exposure Pareto
+
+A Pareto chart ranks categories by dollar exposure and shows their cumulative share. This AI-assisted extension uses [denial_pareto.sql](denial_pareto.sql) and the quality-gated [Python runner](denial_pareto.py) to prioritize fictional denial reasons for investigation. It uses `DENSE_RANK`, `SUM OVER` and a cumulative window frame; the optional month and payer filters apply **before** the totals and ranks are calculated.
+
+```bash
+python denial_pareto.py
+python denial_pareto.py --month 2026-02
+python denial_pareto.py --month 2026-03 --payer Commercial
+python -m unittest -v test_denial_pareto
+```
+
+The 80% threshold is a prioritization heuristic, not a proven 80/20 pattern. Include all reasons in the rank that crosses the threshold; if reasons tie in exposure, they get the same rank and cumulative share, so neither is arbitrarily excluded. The decision uses unrounded dollars rather than the displayed percentage. A cohort with no denied claims returns no rows.
+
+February is a useful example: eight denied claims with $2,745 billed exposure. Every reason has two denied claims, but dollar exposure varies substantially.
+
+| Reason | Denied billed | Cumulative share | Investigate first? |
+|---|---:|---:|---|
+| Missing authorization | $1,140 | 41.53% | Yes |
+| Coding error | $850 | 72.50% | Yes |
+| Duplicate submission | $485 | 90.16% | Yes |
+| Eligibility | $270 | 100.00% | No |
+
+The first three reasons account for $2,475 of February exposure. Across all three months, the top three account for only 79.41%, so the 80% rule selects all four categories. This is an honest result, not evidence that the method finds a small set every time. The CLI independently reconciles the filtered counts and dollars to the validated source; the tests also cover a tie crossing the cutoff, exactly 80%, an empty cohort, and a rejected dirty source.
+
+### Power BI practice: fixed-cohort Pareto chart
+
+Export the February results for a simple combo chart in Power BI Desktop:
+
+```bash
+python denial_pareto.py --month 2026-02 --csv > february_pareto.csv
+```
+
+Import the CSV as a separate table. Set monetary columns to whole numbers and cumulative_exposure_pct to decimal number (already on a 0–100 scale, so do not apply percentage formatting). Create a line and clustered column chart with denial_reason as the X-axis, denied_billed as column values and cumulative_exposure_pct as the line on a 0–100 secondary axis. Sort reasons by denied_billed descending. Add a table with exposure_rank and investigate_first so the priority is explicit, and optionally an 80 reference line if the chosen visual supports it.
+
+This is a **fixed February snapshot**, not a responsive DAX calculation. Do not combine exported cohorts or add filters that change the category population without recalculating the window; repeated total columns must not be summed. Use the runner to export another month or payer cohort. The export is tested in Python; the Power BI chart instructions have not been executed in Desktop.
+
+For practice: if an analyst says the top three reasons always represent 80% of exposure, use both the all-month and February reports to challenge that claim. These dollars are billed exposure, not proven recoveries or savings.
