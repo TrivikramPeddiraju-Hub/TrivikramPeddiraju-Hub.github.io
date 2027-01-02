@@ -1,0 +1,5 @@
+service_month_filter,payer_filter,denial_reason,denied_claims,denied_billed,exposure_rank,total_denied_billed,total_denied_claims,cumulative_billed,claim_share_pct,exposure_share_pct,cumulative_exposure_pct,investigate_first
+2026-02,All,Missing authorization,2,1140,1,2745,8,1140,25.0,41.53,41.53,1
+2026-02,All,Coding error,2,850,2,2745,8,1990,25.0,30.97,72.5,1
+2026-02,All,Duplicate submission,2,485,3,2745,8,2475,25.0,17.67,90.16,1
+2026-02,All,Eligibility,2,270,4,2745,8,2745,25.0,9.84,100.0,0
